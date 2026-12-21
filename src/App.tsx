@@ -1,6 +1,5 @@
 import { Card, Cursor, Divider, Notification, Progress, Tag, Title, Tooltip } from 'animal-island-ui';
 import { Analytics } from '@vercel/analytics/react';
-import { init } from '@waline/client';
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   formatHolidayDate,
@@ -14,6 +13,7 @@ import { useCalendarStatus, type CalendarStatus } from './lib/useCalendarStatus'
 import ShareCard from './components/ShareCard';
 import WeatherCard from './components/WeatherCard';
 import HolidayMode from './components/HolidayMode';
+import WalineComments from './components/WalineComments';
 
 const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 const BINGO_STORAGE_PREFIX = 'moyu-bingo';
@@ -196,9 +196,10 @@ function ProgressRow({ label, value, tone }: { label: string; value: number; ton
 interface QuickNavProps {
   onOpenChangelog: () => void;
   onOpenOffwork: () => void;
+  onOpenComments: () => void;
 }
 
-function QuickNav({ onOpenChangelog, onOpenOffwork }: QuickNavProps) {
+function QuickNav({ onOpenChangelog, onOpenOffwork, onOpenComments }: QuickNavProps) {
   return (
     <nav className="quick-nav" aria-label="摸鱼日历快捷导航">
       <a href="#today-section">今日</a>
@@ -212,7 +213,7 @@ function QuickNav({ onOpenChangelog, onOpenOffwork }: QuickNavProps) {
       <button type="button" onClick={onOpenChangelog}>
         更新
       </button>
-      <a href="#waline-section">吐槽</a>
+      <a href="#waline-section" onClick={onOpenComments}>吐槽</a>
     </nav>
   );
 }
@@ -835,7 +836,7 @@ function App() {
     }
   });
   const shareCardRef = useRef<HTMLDivElement>(null);
-  const walineRef = useRef<HTMLDivElement>(null);
+  const [commentsRequested, setCommentsRequested] = useState(false);
   const todayKey = getDateKey(now);
   const calendarStatus = useCalendarStatus(todayKey);
 
@@ -895,29 +896,6 @@ function App() {
 
     setIsKfcThursdayOpen(true);
   }, [now, todayKey]);
-
-  useEffect(() => {
-    const el = walineRef.current;
-    if (!el) return;
-
-    const walineInstance = init({
-      el,
-      serverURL: 'https://waline.ismyh.cn',
-      lang: 'zh-CN',
-      dark: false,
-      emoji: [
-        '//unpkg.com/@waline/emojis@1.2.0/tieba',
-        '//unpkg.com/@waline/emojis@1.2.0/bilibili',
-      ],
-      search: false,
-      pageSize: 10,
-    });
-
-    return () => {
-      walineInstance?.destroy();
-    };
-    // 假期模式早期 return 时 walineRef 尚未挂载，切回普通视图后需重跑 init。
-  }, [overrideHoliday]);
 
   const handleShare = useCallback(async () => {
     const cardEl = shareCardRef.current?.querySelector<HTMLElement>('[data-share-card]');
@@ -1045,6 +1023,7 @@ function App() {
             <QuickNav
               onOpenChangelog={() => setIsChangelogOpen(true)}
               onOpenOffwork={() => setIsOffworkModeOpen(true)}
+              onOpenComments={() => setCommentsRequested(true)}
             />
 
             <section id="today-section" className="today-section">
@@ -1140,7 +1119,7 @@ function App() {
               </div>
               <p className="waline-hint">今天也在摸鱼吗？来留个言吧～</p>
               <Card pattern="app-teal" className="waline-card">
-                <div ref={walineRef} className="waline-container" />
+                <WalineComments requested={commentsRequested} />
               </Card>
             </section>
 
