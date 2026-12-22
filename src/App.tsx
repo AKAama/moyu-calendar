@@ -14,6 +14,7 @@ import ShareCard from './components/ShareCard';
 import WeatherCard from './components/WeatherCard';
 import HolidayMode from './components/HolidayMode';
 import WalineComments from './components/WalineComments';
+import MonthlyWorkdayCalendar from './components/MonthlyWorkdayCalendar';
 
 const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 const BINGO_STORAGE_PREFIX = 'moyu-bingo';
@@ -1039,7 +1040,7 @@ function App() {
                   <h2>{getGanzhiYear(now)} · {getLunarDate(now)}</h2>
                   <p>宜：按时吃饭、适当发呆、准点下班</p>
                   <div className="work-hours-summary">
-                    <Tag color="app-teal" variant="outlined">本月共 {monthlyWorkdays} 个工作日</Tag>
+                    <MonthlyWorkdayCalendar today={todayKey} count={monthlyWorkdays} days={calendarStatus.data?.monthlyDays} loading={calendarStatus.loading} />
                     <Tag color="warm-peach-pink" variant="outlined">所需工时 <strong>{monthlyRequiredHours}</strong> 小时</Tag>
                     <Tooltip title="所需工时 = 本月工作日 × 8 小时 × 工时系数" variant="island" placement="bottom">
                       <label className="work-hour-factor">

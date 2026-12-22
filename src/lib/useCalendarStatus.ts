@@ -8,6 +8,12 @@ export interface NextHoliday {
   active: boolean;
 }
 
+export interface MonthlyCalendarDay {
+  date: string;
+  kind: 'workday' | 'rest' | 'holiday' | 'makeup';
+  name: string | null;
+}
+
 export interface CalendarStatus {
   date: string;
   isWorkday: boolean;
@@ -17,6 +23,7 @@ export interface CalendarStatus {
   holidayName: string | null;
   holidayEveName?: string | null;
   monthlyWorkdays: number;
+  monthlyDays?: MonthlyCalendarDay[];
   daysToFriday: number;
   daysToRestDay: number;
   nextRestDate: string;
