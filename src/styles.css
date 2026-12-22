@@ -2394,3 +2394,121 @@ footer {
 .bingo-leaderboard li { padding: 5px 0; color: #725d42; }
 .bingo-leaderboard li span { margin-left: 6px; }
 .bingo-leaderboard li strong { float: right; color: #168f84; }
+
+/* Click the workday total to reveal the month's actual rest days. */
+.month-calendar-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid #61cfc1;
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: transparent;
+  color: #168f84;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.month-calendar-trigger:hover,
+.month-calendar-trigger[aria-expanded='true'] {
+  background: #e0f7ee;
+  border-color: #168f84;
+}
+.month-calendar-trigger:focus-visible,
+.month-calendar-close:focus-visible {
+  outline: 2px solid #168f84;
+  outline-offset: 3px;
+}
+.month-calendar-popover {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 1000;
+  width: min(318px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 15px;
+  border: 2px solid #d4cfc3;
+  border-radius: 20px;
+  background: #fffdf7;
+  color: #725d42;
+  box-shadow: 0 12px 38px #5949252b;
+  text-align: left;
+}
+.month-calendar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.month-calendar-header h3 {
+  margin: 0 0 3px;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #794f27;
+}
+.month-calendar-header span {
+  color: #8d806c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.month-calendar-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2eee6;
+  color: #725d42;
+  font: inherit;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+.month-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.month-calendar-weekday {
+  color: #9d8f79;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  padding-bottom: 3px;
+}
+.month-calendar-day {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 35px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.month-calendar-day small {
+  font-size: 9px;
+  font-weight: 900;
+}
+.month-calendar-workday { background: #f6f2e9; }
+.month-calendar-rest { background: #e0f5df; color: #367a42; }
+.month-calendar-holiday { background: #c5ece2; color: #127969; }
+.month-calendar-makeup { background: #ffe5cc; color: #a35621; }
+.month-calendar-today { border-color: #8b7355; box-shadow: inset 0 0 0 1px #8b7355; }
+.month-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 13px;
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.month-calendar-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.month-calendar-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.month-calendar-empty { margin: 8px 0; color: #8d806c; font-size: 13px; }
