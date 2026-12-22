@@ -204,6 +204,7 @@ function QuickNav({ onOpenChangelog, onOpenOffwork, onOpenComments }: QuickNavPr
   return (
     <nav className="quick-nav" aria-label="摸鱼日历快捷导航">
       <a href="#today-section">今日</a>
+      <a href="#month-calendar-section">月历</a>
       <a href="#countdown-section">盼头</a>
       <a href="#progress-section">进度</a>
       <a href="#bingo-section">宾果</a>
@@ -1040,7 +1041,7 @@ function App() {
                   <h2>{getGanzhiYear(now)} · {getLunarDate(now)}</h2>
                   <p>宜：按时吃饭、适当发呆、准点下班</p>
                   <div className="work-hours-summary">
-                    <MonthlyWorkdayCalendar today={todayKey} count={monthlyWorkdays} days={calendarStatus.data?.monthlyDays} loading={calendarStatus.loading} />
+                    <Tag color="app-teal" variant="outlined">本月共 {monthlyWorkdays} 个工作日</Tag>
                     <Tag color="warm-peach-pink" variant="outlined">所需工时 <strong>{monthlyRequiredHours}</strong> 小时</Tag>
                     <Tooltip title="所需工时 = 本月工作日 × 8 小时 × 工时系数" variant="island" placement="bottom">
                       <label className="work-hour-factor">
@@ -1063,6 +1064,15 @@ function App() {
                   </div>
                 </div>
                 <WeatherCard />
+              </Card>
+            </section>
+
+            <section id="month-calendar-section" className="month-calendar-section" aria-labelledby="month-calendar-title">
+              <div className="section-title" id="month-calendar-title">
+                <Title size="middle" color="app-teal">工作日历</Title>
+              </div>
+              <Card pattern="default" className="month-calendar-card">
+                <MonthlyWorkdayCalendar today={todayKey} count={monthlyWorkdays} days={calendarStatus.data?.monthlyDays} loading={calendarStatus.loading} />
               </Card>
             </section>
 
