@@ -29,6 +29,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check SEO output
+        run: node scripts/check-seo.mjs
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
