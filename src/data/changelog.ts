@@ -1,5 +1,3 @@
-export const APP_VERSION = '0.6.2';
-
 export interface ChangelogEntry {
   version: string;
   date: string;
@@ -8,6 +6,44 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.8.0',
+    date: '2026-12-24',
+    title: '发薪倒计时、今日分享与全年假期',
+    changes: [
+      '新增发薪日倒计时，可设置每月发薪日期或月末；设置仅保存在本机',
+      '支持生成今日摸鱼海报和复制今日文案，分享时附带网站地址',
+      '新增 2027 年全年假期页，展示全年放假安排、调休及每月工作日统计',
+    ],
+  },
+  {
+    version: '0.7.1',
+    date: '2026-12-23',
+    title: '让更多打工人找到摸鱼日历',
+    changes: [
+      '优化网站在搜索引擎中的标题、介绍和页面内容',
+      '新增站点地图，让搜索引擎更容易发现页面',
+    ],
+  },
+  {
+    version: '0.7.0',
+    date: '2026-12-22',
+    title: '新增工作日月历，更新 2027 年假期',
+    changes: [
+      '新增独立月历模块，支持切换月份和一键回到本月',
+      '标注休息日、法定节假日和调休补班，汇总当月工作日及休息日',
+      '补齐 2027 年放假和调休安排，跨年倒计时更准确',
+    ],
+  },
+  {
+    version: '0.6.3',
+    date: '2026-12-21',
+    title: '优化吐槽区加载体验',
+    changes: [
+      '评论组件改为按需加载，浏览首页时无需先加载评论区资源',
+      '提前建立评论服务连接，减少首次连接等待',
+    ],
+  },
   {
     version: '0.6.2',
     date: '2026-09-24',
@@ -110,3 +146,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
 ];
+
+// Keep the displayed version in sync with the latest release note.
+export const APP_VERSION = CHANGELOG[0].version;
