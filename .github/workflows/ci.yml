@@ -30,7 +30,9 @@ jobs:
         run: npm run build
 
       - name: Check SEO output
-        run: node scripts/check-seo.mjs
+        run: |
+          node scripts/generate-holidays-2027.mjs --check
+          node scripts/check-seo.mjs
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

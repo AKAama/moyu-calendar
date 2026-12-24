@@ -1,4 +1,23 @@
 import html2canvas from 'html2canvas';
+import type { CalendarStatus } from './useCalendarStatus';
+
+export const SITE_URL = 'https://calendar.ismyh.cn/';
+export const SITE_HOST = 'calendar.ismyh.cn';
+
+/** 无论是否拿到日历数据，复制的文案都包含可访问的网站地址。 */
+export function buildShareText(now: Date, calendar: CalendarStatus | null): string {
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const dateLine = `${date} · 星期${'日一二三四五六'[now.getDay()]}`;
+  const lines = ['🐟 今日摸鱼日历', dateLine];
+  if (calendar?.date === date) {
+    lines.push(calendar.daysToFriday === 0 ? '今天就是周五！' : `距离周五：${calendar.daysToFriday}天`);
+    lines.push(calendar.daysToRestDay === 0 ? '今天是休息日！' : `距离休息日：${calendar.daysToRestDay}天`);
+    const holiday = calendar.nextHoliday;
+    if (holiday) lines.push(holiday.active ? `${holiday.name}假期进行中！` : `距离${holiday.name}：${holiday.days}天`);
+  }
+  lines.push('认真工作，也认真休息。', SITE_URL);
+  return lines.join('\n');
+}
 
 /** 摸鱼金句，每次随机取一句 */
 const QUOTES = [
@@ -64,8 +83,9 @@ export async function shareImage(blob: Blob, filename: string): Promise<void> {
       try {
         await navigator.share(data);
         return;
-      } catch {
-        // user cancelled or API failed — fall through to download
+      } catch (error) {
+        // 用户主动取消分享时不要再自动下载；不支持分享则保留下载回退。
+        if (error instanceof DOMException && error.name === 'AbortError') return;
       }
     }
   }

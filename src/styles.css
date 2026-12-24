@@ -2081,7 +2081,12 @@ footer p {
 
 /* 底部 */
 .share-footer {
-  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 0 0;
 }
 
 .share-quote {
@@ -2099,6 +2104,67 @@ footer p {
   font-weight: 800;
   letter-spacing: 0.06em;
 }
+
+/* 海报底部固定清晰的网址，截屏分享后也能找回原站。 */
+.share-site {
+  display: inline-block;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: #f8f8f0;
+  color: #376b47;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.share-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: -8px 0 22px;
+}
+.share-quick-actions .share-btn,
+.share-copy-btn {
+  padding: 9px 18px;
+  min-height: 42px;
+}
+.share-copy-btn {
+  cursor: pointer;
+  border: 2px solid #19a99d;
+  border-radius: 50px;
+  background: #fffdf7;
+  color: #087e74;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #19a99d35;
+}
+.share-copy-btn:hover { background: #e4f4e8; }
+.annual-holidays-link {
+  display: block;
+  width: fit-content;
+  margin: 10px auto 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #087e74;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.holiday-year-link,
+.offwork-holidays-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: #087e74;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.offwork-holidays-link { display: block; color: #f7cd67; }
+.holiday-year-link { display: block; }
+.holiday-mode .share-quick-actions,
+.offwork-mode .share-quick-actions { margin: 12px auto 18px; }
 
 /* ---- 分享按钮 ---- */
 .share-btn {

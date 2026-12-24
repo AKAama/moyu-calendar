@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { Card, Cursor } from 'animal-island-ui';
 import type { CalendarStatus } from '../lib/useCalendarStatus';
 import { getLunarDate } from '../lib/calendar';
@@ -12,13 +12,14 @@ interface HolidayModeProps {
   now: Date;
   status: CalendarStatus;
   onExit: () => void;
+  shareActions: ReactNode;
 }
 
 function round(value: number) {
   return Math.round(value * 10) / 10;
 }
 
-export default function HolidayMode({ now, status, onExit }: HolidayModeProps) {
+export default function HolidayMode({ now, status, onExit, shareActions }: HolidayModeProps) {
   const title = status.holidayName ? `${status.holidayName}快乐！` : '周末快乐！';
   const subtitle = `${now.getMonth() + 1}月${now.getDate()}日 ${WEEKDAYS[now.getDay()]} ${getLunarDate(now)}`;
 
@@ -72,9 +73,11 @@ export default function HolidayMode({ now, status, onExit }: HolidayModeProps) {
               <WeatherCard />
             </div>
 
+            {shareActions}
             <button type="button" className="holiday-exit" onClick={onExit}>
               查看摸鱼日历 →
             </button>
+            <a className="holiday-year-link" href="/holidays/2027/">查看 2027 年全年假期 →</a>
           </Card>
         </section>
       </main>

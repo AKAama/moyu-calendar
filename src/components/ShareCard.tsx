@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import {
   formatHolidayDate,
   getLunarDate,
   getProgress,
 } from '../lib/calendar';
-import { getRandomQuote } from '../lib/share';
+import { getRandomQuote, SITE_HOST } from '../lib/share';
 import type { CalendarStatus } from '../lib/useCalendarStatus';
 
 const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -14,7 +14,7 @@ interface ShareCardProps {
   calendar: CalendarStatus | null;
 }
 
-export default function ShareCard({ now, calendar }: ShareCardProps) {
+export default memo(function ShareCard({ now, calendar }: ShareCardProps) {
   const holiday = calendar?.nextHoliday;
   const progress = useMemo(() => getProgress(now), [now]);
   const friday = calendar?.daysToFriday;
@@ -82,10 +82,11 @@ export default function ShareCard({ now, calendar }: ShareCardProps) {
       <footer className="share-footer">
         <p className="share-quote">「{quote}」</p>
         <span className="share-brand">摸鱼日历 · 今天也辛苦了</span>
+        <span className="share-site">{SITE_HOST}</span>
       </footer>
     </div>
   );
-}
+});
 
 function ShareProgressBar({
   label,
