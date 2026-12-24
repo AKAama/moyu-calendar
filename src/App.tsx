@@ -24,6 +24,7 @@ const KFC_THURSDAY_STORAGE_PREFIX = 'moyu-kfc-thursday-dismissed';
 const VISITOR_STORAGE_KEY = 'moyu-visitor-profile';
 const WORK_HOUR_FACTOR_KEY = 'moyu-work-hour-factor';
 const OFFWORK_TIME_KEY = 'moyu-offwork-time';
+const PAYDAY_KEY = 'moyu-payday';
 const OFFWORK_DISMISSED_PREFIX = 'moyu-offwork-dismissed';
 const DAILY_WORK_HOURS = 8;
 const DEFAULT_OFFWORK_TIME = '18:00';
@@ -168,10 +169,11 @@ interface CountdownCardProps {
   value: number | string;
   unit?: string;
   note: string;
-  color: 'app-yellow' | 'app-teal' | 'app-pink';
+  color: 'app-yellow' | 'app-teal' | 'app-pink' | 'app-blue';
+  children?: ReactNode;
 }
 
-function CountdownCard({ eyebrow, value, unit = '天', note, color }: CountdownCardProps) {
+function CountdownCard({ eyebrow, value, unit = '天', note, color, children }: CountdownCardProps) {
   return (
     <Card pattern={color} className="countdown-card">
       <span className="card-eyebrow">{eyebrow}</span>
@@ -180,7 +182,79 @@ function CountdownCard({ eyebrow, value, unit = '天', note, color }: CountdownC
         <span>{unit}</span>
       </div>
       <p>{note}</p>
+      {children}
     </Card>
+  );
+}
+
+/** 按本地日历日期计算，使用 UTC 的纯日期差避免夏令时导致天数偏差。 */
+function getPaydayCountdown(now: Date, payday: number) {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = Date.UTC(year, month, now.getDate());
+  const dateForMonth = (m: number) => {
+    const lastDay = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+    return Date.UTC(year, m, Math.min(payday, lastDay));
+  };
+  const thisMonth = dateForMonth(month);
+  const next = thisMonth >= today ? thisMonth : dateForMonth(month + 1);
+  const target = new Date(next);
+  return {
+    days: (next - today) / 86_400_000,
+    dateLabel: `${target.getUTCMonth() + 1}月${target.getUTCDate()}日`,
+  };
+}
+
+function parsePayday(raw: string | null) {
+  const value = Number(raw);
+  return Number.isInteger(value) && value >= 1 && value <= 31 ? value : null;
+}
+
+function PaydayCountdownCard({ now }: { now: Date }) {
+  const [payday, setPayday] = useState<number | null>(() => {
+    try {
+      return parsePayday(window.localStorage.getItem(PAYDAY_KEY));
+    } catch {
+      return null;
+    }
+  });
+  const countdown = payday === null ? null : getPaydayCountdown(now, payday);
+  const onPaydayChange = (raw: string) => {
+    const next = parsePayday(raw);
+    setPayday(next);
+    try {
+      if (next === null) window.localStorage.removeItem(PAYDAY_KEY);
+      else window.localStorage.setItem(PAYDAY_KEY, String(next));
+    } catch {
+      // 存储不可用时仍可在当前会话使用。
+    }
+  };
+
+  return (
+    <CountdownCard
+      eyebrow="距离发薪日"
+      value={countdown ? countdown.days === 0 ? '今' : countdown.days : '—'}
+      unit={countdown && countdown.days > 0 ? '天' : ''}
+      note={countdown ? countdown.days === 0 ? '今天发工资，快乐加倍！' : `${countdown.dateLabel} · 工资正在路上` : '设置你的每月发薪日'}
+      color="app-blue"
+    >
+      <Tooltip title="每月固定日期；当月没有该日时按月末计算，不自动调整周末或节假日。仅保存在本机。" variant="island" placement="bottom">
+        <label className="work-hour-factor" style={{ display: 'inline-flex', alignItems: 'center', marginTop: 10, maxWidth: '100%', whiteSpace: 'nowrap' }}>
+          每月发薪
+          <select
+            aria-label="每月发薪日"
+            style={{ minWidth: 0 }}
+            value={payday ?? ''}
+            onChange={(event) => onPaydayChange(event.target.value)}
+          >
+            <option value="">未设置</option>
+            {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+              <option key={day} value={day}>{day === 31 ? '月末' : `${day}日`}</option>
+            ))}
+          </select>
+        </label>
+      </Tooltip>
+    </CountdownCard>
   );
 }
 
@@ -1153,6 +1227,7 @@ function App() {
                   note={restDayNote}
                   color="app-pink"
                 />
+                <PaydayCountdownCard now={now} />
               </div>
             </section>
 
