@@ -1,6 +1,6 @@
 import { Card, Cursor, Divider, Notification, Progress, Tag, Title, Tooltip } from 'animal-island-ui';
 import { Analytics } from '@vercel/analytics/react';
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   formatHolidayDate,
   getGanzhiYear,
@@ -8,7 +8,7 @@ import {
   getProgress,
 } from './lib/calendar';
 import { APP_VERSION, CHANGELOG } from './data/changelog';
-import { captureShareImage, shareImage } from './lib/share';
+import { buildShareText, captureShareImage, shareImage, SITE_URL } from './lib/share';
 import { useCalendarStatus, type CalendarStatus } from './lib/useCalendarStatus';
 import ShareCard from './components/ShareCard';
 import WeatherCard from './components/WeatherCard';
@@ -205,6 +205,7 @@ function QuickNav({ onOpenChangelog, onOpenOffwork, onOpenComments }: QuickNavPr
     <nav className="quick-nav" aria-label="摸鱼日历快捷导航">
       <a href="#today-section">今日</a>
       <a href="#month-calendar-section">月历</a>
+      <a href="/holidays/2027/">2027假期</a>
       <a href="#countdown-section">盼头</a>
       <a href="#progress-section">进度</a>
       <a href="#bingo-section">宾果</a>
@@ -268,9 +269,10 @@ interface OffworkCountdownModeProps {
   holidayEveName: string | null;
   onChangeOffworkTime: (value: string) => void;
   onExit: () => void;
+  shareActions: ReactNode;
 }
 
-function OffworkCountdownMode({ now, offworkTime, holidayEveName, onChangeOffworkTime, onExit }: OffworkCountdownModeProps) {
+function OffworkCountdownMode({ now, offworkTime, holidayEveName, onChangeOffworkTime, onExit, shareActions }: OffworkCountdownModeProps) {
   const target = useMemo(() => getOffworkTarget(now, offworkTime), [now, offworkTime]);
   const remainingMs = target.getTime() - now.getTime();
   const isAfterOffwork = remainingMs <= 0;
@@ -301,9 +303,11 @@ function OffworkCountdownMode({ now, offworkTime, holidayEveName, onChangeOffwor
           </label>
           <span>{isAfterOffwork ? '已经到点，剩下的是自由。' : `当前目标 ${offworkTime}`}</span>
         </form>
+        {shareActions}
         <button className="offwork-exit" type="button" onClick={onExit}>
           返回摸鱼日历
         </button>
+        <a className="offwork-holidays-link" href="/holidays/2027/">查看 2027 年全年假期 →</a>
       </section>
     </main>
   );
@@ -355,7 +359,7 @@ function BingoCard() {
       }
     : null;
   const achievementText = achievement
-    ? `今日摸鱼成就：${achievement.title}\n我完成了「${achievement.route}」摸鱼宾果！\n#摸鱼宾果`
+    ? `今日摸鱼成就：${achievement.title}\n我完成了「${achievement.route}」摸鱼宾果！\n#摸鱼宾果\n${SITE_URL}`
     : '';
 
   useEffect(() => { void refreshLeaderboard(); }, [refreshLeaderboard]);
@@ -912,10 +916,29 @@ function App() {
       await shareImage(blob, filename);
     } catch (err) {
       console.error('分享失败', err);
+      Notification.error({ message: '海报生成失败', description: '可以先复制今日摸鱼文案，稍后再试。' });
     } finally {
       setIsSharing(false);
     }
   }, [now]);
+
+  const handleCopyShare = useCallback(async () => {
+    const text = buildShareText(now, calendarStatus.data);
+    try {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          if (!copyTextFallback(text)) throw new Error('copy failed');
+        }
+      } else if (!copyTextFallback(text)) {
+        throw new Error('copy failed');
+      }
+      Notification.success({ message: '今日摸鱼文案已复制', description: '带上网址，分享给一起摸鱼的人吧。' });
+    } catch {
+      Notification.error({ message: '复制失败', description: '请检查浏览器的剪贴板权限。' });
+    }
+  }, [now, calendarStatus.data]);
 
   const holiday = calendarStatus.data?.nextHoliday;
   const progress = useMemo(() => getProgress(now), [now]);
@@ -979,13 +1002,39 @@ function App() {
     setIsOffworkModeOpen(false);
   }, [todayKey]);
 
+  // 全屏倒计时每帧刷新；海报只需要每分钟更新一次，避免额外重渲染。
+  const shareTimestamp = Math.floor(now.getTime() / 60_000) * 60_000;
+  const shareNow = useMemo(() => new Date(shareTimestamp), [shareTimestamp]);
+  const shareActions = (
+    <div className="share-quick-actions" aria-label="分享今日摸鱼状态">
+      <button className="share-btn" type="button" disabled={isSharing || calendarStatus.data?.date !== todayKey} onClick={handleShare}>分享今日海报</button>
+      <button className="share-copy-btn" type="button" onClick={handleCopyShare}>复制今日文案</button>
+    </div>
+  );
+  const shareAssets = (
+    <>
+      <div ref={shareCardRef} className="share-card-wrapper" aria-hidden="true">
+        <ShareCard now={shareNow} calendar={calendarStatus.data} />
+      </div>
+      {isSharing && (
+        <div className="share-overlay" role="status">
+          <div className="share-overlay-toast">正在生成分享图片…</div>
+        </div>
+      )}
+    </>
+  );
+
   if (inHolidayMode && calendarStatus.data) {
     return (
-      <HolidayMode
-        now={now}
-        status={calendarStatus.data}
-        onExit={() => setOverrideHoliday(true)}
-      />
+      <>
+        <HolidayMode
+          now={now}
+          status={calendarStatus.data}
+          onExit={() => setOverrideHoliday(true)}
+          shareActions={shareActions}
+        />
+        {shareAssets}
+      </>
     );
   }
 
@@ -998,7 +1047,9 @@ function App() {
           holidayEveName={holidayEveName}
           onChangeOffworkTime={handleOffworkTimeChange}
           onExit={exitOffworkMode}
+          shareActions={shareActions}
         />
+        {shareAssets}
         <Analytics />
       </>
     );
@@ -1027,6 +1078,8 @@ function App() {
               onOpenOffwork={() => setIsOffworkModeOpen(true)}
               onOpenComments={() => setCommentsRequested(true)}
             />
+
+            {shareActions}
 
             <section id="today-section" className="today-section">
               <Card pattern="default" className="today-card">
@@ -1070,6 +1123,7 @@ function App() {
             <section id="month-calendar-section" className="month-calendar-section" aria-labelledby="month-calendar-title">
               <div className="section-title" id="month-calendar-title">
                 <Title size="middle" color="app-teal">工作日历</Title>
+                <a className="annual-holidays-link" href="/holidays/2027/">查看 2027 年全年假期 →</a>
               </div>
               <Card pattern="default" className="month-calendar-card">
                 <MonthlyWorkdayCalendar today={todayKey} count={monthlyWorkdays} days={calendarStatus.data?.monthlyDays} loading={calendarStatus.loading} />
@@ -1149,7 +1203,7 @@ function App() {
                 <button
                   className="share-btn"
                   type="button"
-                  disabled={isSharing}
+                  disabled={isSharing || calendarStatus.data?.date !== todayKey}
                   onClick={handleShare}
                 >
                   分享摸鱼状态
@@ -1158,17 +1212,7 @@ function App() {
             </footer>
           </section>
 
-          {/* 隐藏的分享卡片，用于截图 */}
-          <div ref={shareCardRef} className="share-card-wrapper" aria-hidden="true">
-            <ShareCard now={now} calendar={calendarStatus.data} />
-          </div>
-
-          {/* 分享中的 loading 遮罩 */}
-          {isSharing && (
-            <div className="share-overlay">
-              <div className="share-overlay-toast">正在生成分享图片…</div>
-            </div>
-          )}
+          {shareAssets}
 
           {isChangelogOpen && <ChangelogDialog onClose={() => setIsChangelogOpen(false)} />}
           {isKfcThursdayOpen && <KfcThursdayDialog todayKey={todayKey} onClose={closeKfcThursday} />}
